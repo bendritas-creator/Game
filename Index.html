@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+
+<title>لعبة القلوب الكيوت</title>
+
+<style>
+body{
+    margin:0;
+    overflow:hidden;
+    background:linear-gradient(#ffd6f2,#ffeefe);
+    font-family: "Comic Sans MS", cursive;
+    touch-action:none;
+}
+
+/* العنوان */
+#title{
+    position:absolute;
+    top:5px;
+    width:100%;
+    text-align:center;
+    font-size:22px;
+    color:#ff4fa3;
+    font-weight:bold;
+}
+
+/* النقاط */
+#score{
+    position:absolute;
+    left:10px;
+    top:35px;
+    font-size:18px;
+    color:#ff4fa3;
+}
+
+/* الوقت */
+#timer{
+    position:absolute;
+    right:10px;
+    top:35px;
+    font-size:18px;
+    color:#ff4fa3;
+}
+
+/* الشخصية */
+#player{
+    position:absolute;
+    width:80px;
+    height:80px;
+    bottom:20px;
+    left:50%;
+    transform:translateX(-50%);
+    font-size:60px;
+}
+
+/* القلوب */
+.heart{
+    position:absolute;
+    font-size:40px;
+    animation: fall linear;
+}
+
+@keyframes fall{
+    from{ top:-50px; }
+    to{ top:100vh; }
+}
+
+/* شاشة النهاية */
+#gameover{
+    display:none;
+    position:absolute;
+    width:100%;
+    height:100%;
+    background:rgba(255,255,255,0.85);
+    text-align:center;
+    padding-top:40%;
+    font-size:30px;
+    color:#ff4fa3;
+}
+
+button{
+    font-size:22px;
+    padding:10px 20px;
+    border:none;
+    background:#ff8fd1;
+    color:white;
+    border-radius:20px;
+}
+</style>
+</head>
+
+<body>
+
+<div id="title">💖 اجمعي القلوب 💖</div>
+<div id="score">النقاط: 0</div>
+<div id="timer">الوقت: 30</div>
+
+<div id="player">👧</div>
+
+<div id="gameover">
+    انتهى الوقت!<br>
+    مجموعك: <span id="finalScore"></span><br><br>
+    <button onclick="location.reload()">إعادة اللعب</button>
+</div>
+
+<script>
+let player = document.getElementById("player");
+let scoreText = document.getElementById("score");
+let timerText = document.getElementById("timer");
+let finalScore = document.getElementById("finalScore");
+let gameover = document.getElementById("gameover");
+
+let score = 0;
+let time = 30;
+let playerX = window.innerWidth/2;
+
+/* التحكم باللمس */
+document.addEventListener("touchmove", (e)=>{
+    let touch = e.touches[0];
+    playerX = touch.clientX - 40;
+    player.style.left = playerX + "px";
+});
+
+/* إنشاء القلوب */
+function spawnHeart(){
+    let heart = document.createElement("div");
+    heart.className = "heart";
+    heart.innerHTML = "💖";
+    heart.style.left = Math.random()*window.innerWidth + "px";
+    heart.style.animationDuration = (3+Math.random()*2)+"s";
+    document.body.appendChild(heart);
+
+    let fall = setInterval(()=>{
+        let heartRect = heart.getBoundingClientRect();
+        let playerRect = player.getBoundingClientRect();
+
+        if(
+            heartRect.bottom > playerRect.top &&
+            heartRect.left < playerRect.right &&
+            heartRect.right > playerRect.left
+        ){
+            score++;
+            scoreText.innerHTML="النقاط: "+score;
+            heart.remove();
+            clearInterval(fall);
+        }
+
+        if(heartRect.top > window.innerHeight){
+            heart.remove();
+            clearInterval(fall);
+        }
+    },20);
+}
+setInterval(spawnHeart,900);
+
+/* المؤقت */
+let countdown = setInterval(()=>{
+    time--;
+    timerText.innerHTML="الوقت: "+time;
+
+    if(time<=0){
+        clearInterval(countdown);
+        gameover.style.display="block";
+        finalScore.innerText=score;
+    }
+},1000);
+</script>
+
+</body>
+</html>
